@@ -1,0 +1,2624 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+       <meta name="api-base" content="http://localhost:5000/api" /> 
+  <meta name="api-base" content="" />
+  <title>Gate Pass Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & THEME VARIABLES (Light Default + Dark Mode)
+       ===================================================================== */
+    :root {
+      --bg-app: #F4F6F9;
+      --bg-surface: #FFFFFF;
+      --bg-surface-subtle: #F8FAFC;
+      --bg-surface-hover: #F1F5F9;
+      --bg-elevated: #FFFFFF;
+      --border-hairline: #E2E8F0;
+      --border-strong: #CBD5E1;
+
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --text-inverse: #FFFFFF;
+
+      --accent-blue: #2563EB;
+      --accent-blue-hover: #1D4ED8;
+      --accent-blue-soft: #EFF6FF;
+      --accent-blue-border: #BFDBFE;
+
+      --emerald: #059669;
+      --emerald-soft: #ECFDF5;
+      --emerald-border: #A7F3D0;
+
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --amber-border: #FDE68A;
+
+      --violet: #7C3AED;
+      --violet-soft: #F5F3FF;
+      --violet-border: #DDD6FE;
+
+      --rose: #E11D48;
+      --rose-soft: #FFF1F2;
+      --rose-border: #FECDD3;
+
+      --cyan: #0891B2;
+      --cyan-soft: #ECFEFF;
+      --cyan-border: #A5F3FC;
+
+      --slate-soft: #F1F5F9;
+      --slate-border: #CBD5E1;
+
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 45px -10px rgba(15, 23, 42, 0.22), 0 8px 18px -6px rgba(15, 23, 42, 0.12);
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-xl: 18px;
+      --radius-full: 9999px;
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-med: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0B1120;
+      --bg-surface: #111827;
+      --bg-surface-subtle: #0F172A;
+      --bg-surface-hover: #1E293B;
+      --bg-elevated: #1E293B;
+      --border-hairline: #1E293B;
+      --border-strong: #334155;
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --text-inverse: #FFFFFF;
+
+      --accent-blue: #3B82F6;
+      --accent-blue-hover: #2563EB;
+      --accent-blue-soft: rgba(59, 130, 246, 0.14);
+      --accent-blue-border: rgba(59, 130, 246, 0.32);
+
+      --emerald: #10B981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(16, 185, 129, 0.32);
+
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.32);
+
+      --violet: #A78BFA;
+      --violet-soft: rgba(167, 139, 250, 0.14);
+      --violet-border: rgba(167, 139, 250, 0.32);
+
+      --rose: #FB7185;
+      --rose-soft: rgba(251, 113, 133, 0.14);
+      --rose-border: rgba(251, 113, 133, 0.32);
+
+      --cyan: #22D3EE;
+      --cyan-soft: rgba(34, 211, 238, 0.14);
+      --cyan-border: rgba(34, 211, 238, 0.32);
+
+      --slate-soft: rgba(148, 163, 184, 0.12);
+      --slate-border: rgba(148, 163, 184, 0.25);
+
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.36);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.44);
+      --shadow-lg: 0 24px 55px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color var(--transition-med), color var(--transition-med);
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    /* TOP NAVIGATION HEADER */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      backdrop-filter: blur(12px);
+      transition: background-color var(--transition-med), border-color var(--transition-med);
+    }
+
+    .topbar-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563EB 0%, #1E40AF 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-text p { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); line-height: 1.2; }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      background: var(--slate-soft);
+      color: var(--text-muted);
+      border: 1px solid var(--slate-border);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .mode-pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .mode-pill.online { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-border); }
+    .mode-pill.offline { background: var(--rose-soft); color: var(--rose); border-color: var(--rose-border); }
+
+    .topbar-center {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .topbar-center svg { color: var(--text-muted); flex-shrink: 0; }
+    .clock-time { font-family: var(--font-mono); font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+      user-select: none;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-surface-hover); border-color: var(--border-strong); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-icon { width: 36px; padding: 0; }
+    .btn-icon-sm { width: 30px; height: 30px; padding: 0; border-radius: 8px; }
+    .btn-sm { height: 30px; padding: 0 10px; font-size: 12px; border-radius: 8px; gap: 5px; }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-blue-hover);
+      border-color: var(--accent-blue-hover);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.32);
+    }
+
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--text-muted); }
+    .btn-ghost:hover:not(:disabled) { background: var(--bg-surface-hover); border-color: var(--border-hairline); color: var(--text-primary); }
+
+    .btn-signout { background: var(--rose-soft); border-color: var(--rose-border); color: var(--rose); font-weight: 600; }
+    .btn-signout:hover:not(:disabled) { background: var(--rose); border-color: var(--rose); color: #FFFFFF; }
+
+    .btn-link { background: none; border: none; padding: 0; color: var(--accent-blue); font-size: 11.5px; font-weight: 600; cursor: pointer; }
+    .btn-link:hover { text-decoration: underline; }
+
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      line-height: 1;
+    }
+    .kbd-neutral { background: var(--bg-surface-hover); border: 1px solid var(--border-strong); color: var(--text-muted); }
+
+    /* MAIN CONTAINER & API BANNER */
+    .container { max-width: 1400px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+
+    .api-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--rose-soft);
+      border: 1px solid var(--rose-border);
+      color: var(--rose);
+      font-size: 13px;
+      font-weight: 500;
+      flex-wrap: wrap;
+    }
+    .api-banner.visible { display: flex; }
+
+    /* LIVE KPI SUMMARY STRIP */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-xs);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      position: relative;
+      overflow: hidden;
+      text-align: left;
+    }
+    .kpi-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+    .kpi-card.active { border-color: var(--accent-blue); box-shadow: 0 0 0 3px var(--accent-blue-soft); }
+    .kpi-card.active-emerald { border-color: var(--emerald); box-shadow: 0 0 0 3px var(--emerald-soft); }
+
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .kpi-label { font-size: 12.5px; font-weight: 500; color: var(--text-muted); display: flex; align-items: center; gap: 7px; }
+
+    .kpi-icon { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .kpi-icon.emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .kpi-icon.blue { background: var(--accent-blue-soft); color: var(--accent-blue); }
+    .kpi-icon.slate { background: var(--slate-soft); color: var(--text-muted); }
+    .kpi-icon.amber { background: var(--amber-soft); color: var(--amber); }
+
+    .kpi-value { font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-primary); }
+    .kpi-meta { font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+
+    .pulse-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); display: inline-block; flex-shrink: 0; }
+    .pulse-dot::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      background: var(--emerald);
+      opacity: 0.45;
+      animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    @keyframes pulse-ring { 0% { transform: scale(0.7); opacity: 0.65; } 75%, 100% { transform: scale(2.1); opacity: 0; } }
+
+    /* PANEL & TOOLBAR */
+    .panel { background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-lg); box-shadow: var(--shadow-xs); overflow: hidden; }
+    .toolbar { padding: 16px 20px; border-bottom: 1px solid var(--border-hairline); display: flex; flex-direction: column; gap: 12px; background: var(--bg-surface); }
+    .toolbar-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+    .search-wrap { position: relative; flex: 1 1 290px; max-width: 460px; }
+    .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+    .search-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 56px 0 38px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface-subtle);
+      color: var(--text-primary);
+      font-size: 13px;
+      outline: none;
+      transition: all var(--transition-fast);
+    }
+    .search-input:focus { background: var(--bg-surface); border-color: var(--accent-blue); box-shadow: 0 0 0 3px var(--accent-blue-soft); }
+    .search-input::placeholder { color: var(--text-muted); }
+
+    .search-right { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 4px; }
+    .clear-btn { width: 22px; height: 22px; border-radius: 6px; border: none; background: var(--bg-surface-hover); color: var(--text-muted); display: none; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; line-height: 1; }
+    .clear-btn.visible { display: inline-flex; }
+    .clear-btn:hover { color: var(--text-primary); background: var(--border-strong); }
+
+    .segmented { display: inline-flex; padding: 3px; background: var(--bg-surface-subtle); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); gap: 2px; }
+    .seg-btn {
+      height: 30px;
+      padding: 0 11px;
+      border: none;
+      background: transparent;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+    }
+    .seg-btn:hover { color: var(--text-primary); }
+    .seg-btn.active { background: var(--bg-surface); color: var(--text-primary); font-weight: 600; box-shadow: var(--shadow-xs); }
+    .seg-count { font-family: var(--font-mono); font-size: 11px; padding: 1px 6px; border-radius: var(--radius-full); background: var(--bg-surface-hover); color: var(--text-muted); }
+    .seg-btn.active .seg-count { background: var(--accent-blue-soft); color: var(--accent-blue); }
+
+    .filter-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .select-control, .date-control {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 500;
+      outline: none;
+      cursor: pointer;
+      transition: border-color var(--transition-fast);
+    }
+    .select-control:focus, .date-control:focus { border-color: var(--accent-blue); box-shadow: 0 0 0 3px var(--accent-blue-soft); }
+    .mask-toggle.active { background: var(--accent-blue-soft); border-color: var(--accent-blue-border); color: var(--accent-blue); }
+
+    /* VISITOR LOG TABLE */
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; transition: opacity var(--transition-fast); }
+    .table-wrap.loading { opacity: 0.55; pointer-events: none; }
+
+    table { width: 100%; border-collapse: collapse; min-width: 1020px; }
+    thead th {
+      text-align: left;
+      padding: 11px 16px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      background: var(--bg-surface-subtle);
+      border-bottom: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+    tbody tr { border-bottom: 1px solid var(--border-hairline); transition: background-color var(--transition-fast); }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--bg-surface-hover); }
+    tbody td { padding: 13px 16px; vertical-align: middle; font-size: 13px; color: var(--text-primary); }
+
+    .visitor-cell { display: flex; align-items: center; gap: 11px; min-width: 190px; }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #FFFFFF; flex-shrink: 0; letter-spacing: 0.02em; }
+    .visitor-name { font-weight: 600; color: var(--text-primary); line-height: 1.25; }
+    .pass-code-sub { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .sub-muted { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .plate-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-surface);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      box-shadow: var(--shadow-xs);
+      white-space: nowrap;
+    }
+    .plate-chip::before { content: ''; width: 4px; height: 12px; border-radius: 2px; background: var(--accent-blue); }
+
+    .walkin-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--bg-surface-subtle);
+      border: 1px dashed var(--border-strong);
+    }
+
+    .purpose-pill { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: var(--radius-full); font-size: 11.5px; font-weight: 600; white-space: nowrap; border: 1px solid transparent; }
+    .purpose-blue { background: var(--accent-blue-soft); color: var(--accent-blue); border-color: var(--accent-blue-border); }
+    .purpose-amber { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+    .purpose-violet { background: var(--violet-soft); color: var(--violet); border-color: var(--violet-border); }
+    .purpose-cyan { background: var(--cyan-soft); color: var(--cyan); border-color: var(--cyan-border); }
+    .purpose-rose { background: var(--rose-soft); color: var(--rose); border-color: var(--rose-border); }
+    .purpose-emerald { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-border); }
+    .purpose-slate { background: var(--slate-soft); color: var(--text-secondary); border-color: var(--slate-border); }
+
+    .time-cell { white-space: nowrap; }
+    .time-in { font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; color: var(--text-primary); }
+    .time-out-sub { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 2px; display: flex; align-items: center; gap: 5px; }
+    .duration-live { color: var(--emerald); font-weight: 600; }
+
+    .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--radius-full); font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+    .status-onsite { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+    .status-signedout { background: var(--slate-soft); color: var(--text-muted); border: 1px solid var(--slate-border); }
+    .status-signedout::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); }
+
+    .actions-cell { display: flex; align-items: center; justify-content: flex-end; gap: 6px; white-space: nowrap; }
+
+    .table-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .pagination-controls { display: flex; align-items: center; gap: 8px; }
+
+    .empty-state { padding: 56px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .empty-icon { width: 52px; height: 52px; border-radius: 14px; background: var(--bg-surface-subtle); border: 1px solid var(--border-hairline); display: flex; align-items: center; justify-content: center; color: var(--text-muted); margin-bottom: 4px; }
+    .empty-state h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--text-primary); }
+    .empty-state p { margin: 0 0 8px; font-size: 13px; color: var(--text-muted); max-width: 390px; }
+
+    .spin { animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition-med);
+    }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 640px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      transform: translateY(12px) scale(0.98);
+      transition: transform var(--transition-med);
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-backdrop.open .modal-card { transform: translateY(0) scale(1); }
+
+    .modal-header { padding: 20px 24px 16px; border-bottom: 1px solid var(--border-hairline); display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .modal-header h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+    .modal-header p { margin: 3px 0 0; font-size: 12.5px; color: var(--text-muted); }
+    .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.modal-header,
+.modal-footer {
+  flex-shrink: 0;
+}
+
+    .form-alert {
+      display: none;
+      margin-bottom: 16px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--rose-soft);
+      border: 1px solid var(--rose-border);
+      color: var(--rose);
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+    .form-alert.visible { display: block; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.span-2 { grid-column: span 2; }
+    .field-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--text-secondary); display: flex; align-items: center; gap: 4px; }
+    .req { color: var(--rose); }
+    .opt { font-weight: 400; color: var(--text-muted); font-size: 11px; }
+
+    .field input, .field select, .field textarea {
+      padding: 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      outline: none;
+      transition: all var(--transition-fast);
+    }
+    .field input, .field select { height: 40px; }
+    .field textarea { min-height: 68px; padding: 9px 12px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent-blue); box-shadow: 0 0 0 3px var(--accent-blue-soft); }
+    .field input.error, .field select.error, .field textarea.error { border-color: var(--rose); box-shadow: 0 0 0 3px var(--rose-soft); }
+    .field-error { font-size: 11.5px; color: var(--rose); font-weight: 500; display: none; }
+    .field-error.visible { display: block; }
+
+    .quick-host-box {
+      display: none;
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-subtle);
+      border: 1px dashed var(--border-strong);
+      flex-direction: column;
+      gap: 10px;
+    }
+    .quick-host-box.open { display: flex; }
+    .quick-host-title { font-size: 12px; font-weight: 700; color: var(--text-primary); }
+    .quick-host-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .quick-host-box input { height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg-surface); font-size: 12.5px; outline: none; }
+    .quick-host-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    .checkbox-row {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .checkbox-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent-blue); cursor: pointer; }
+    .checkbox-row span { font-size: 12.5px; font-weight: 500; color: var(--text-secondary); }
+
+    .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border-hairline); background: var(--bg-surface-subtle); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .footer-right { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+
+    /* PRINTABLE LAMINATED VISITOR BADGE + AUDIT TRAIL */
+    .badge-modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: transparent;
+      box-shadow: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      transform: translateY(12px) scale(0.98);
+      transition: transform var(--transition-med);
+      max-height: 95vh;
+      overflow-y: auto;
+      padding: 6px;
+    }
+    .modal-backdrop.open .badge-modal-card { transform: translateY(0) scale(1); }
+
+    .physical-badge {
+      width: 360px;
+      max-width: 100%;
+      background: #FFFFFF;
+      color: #0F172A;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.2);
+      position: relative;
+      font-family: var(--font-sans);
+    }
+
+    .lanyard-area { background: #0F172A; padding: 12px 0 0; display: flex; justify-content: center; }
+    .lanyard-slot { width: 58px; height: 11px; border-radius: 999px; background: #1E293B; border: 1.5px solid #334155; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5); }
+
+    .badge-header { background: linear-gradient(180deg, #0F172A 0%, #1E293B 100%); color: #FFFFFF; padding: 12px 22px 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 4px solid #2563EB; }
+    .badge-brand { display: flex; align-items: center; gap: 9px; }
+    .badge-brand-icon { width: 30px; height: 30px; border-radius: 8px; background: #2563EB; display: flex; align-items: center; justify-content: center; }
+    .badge-brand-title { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; line-height: 1.1; }
+    .badge-brand-sub { font-size: 9px; font-weight: 600; letter-spacing: 0.14em; color: #94A3B8; text-transform: uppercase; }
+    .clearance-tag { font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.2); color: #F8FAFC; }
+
+    .badge-body { padding: 18px 22px 16px; position: relative; }
+    .badge-meta-top { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: #64748B; font-family: var(--font-mono); margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed #CBD5E1; }
+    .badge-meta-top strong { color: #0F172A; font-weight: 700; }
+
+    .badge-visitor-name { margin: 0 0 4px; font-size: 24px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; color: #0F172A; }
+    .badge-company-line { font-size: 12px; color: #475569; margin: 0 0 8px; font-weight: 500; }
+    .badge-purpose-wrap { margin-bottom: 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .badge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+    .badge-field-label { font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #64748B; margin-bottom: 2px; }
+    .badge-field-value { font-size: 12px; font-weight: 600; color: #0F172A; word-break: break-word; }
+
+    .badge-codes { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px dashed #CBD5E1; }
+    .badge-qr { width: 68px; height: 68px; flex-shrink: 0; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 6px; padding: 4px; }
+    .badge-barcode-area { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .badge-barcode-svg { width: 100%; height: 44px; }
+    .badge-barcode-text { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; color: #334155; font-weight: 600; }
+
+    .badge-status-strip { padding: 9px 16px; text-align: center; font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #FFFFFF; }
+    .badge-status-strip.active { background: #059669; }
+    .badge-status-strip.closed { background: #475569; }
+
+    .badge-watermark {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-24deg);
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      pointer-events: none;
+      opacity: 0.08;
+      white-space: nowrap;
+      border: 3px solid currentColor;
+      padding: 4px 12px;
+      border-radius: 8px;
+    }
+    .badge-watermark.active { color: #059669; }
+    .badge-watermark.closed { color: #E11D48; opacity: 0.16; }
+
+    .badge-actions { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; width: 100%; }
+
+    .audit-panel { width: 360px; max-width: 100%; background: var(--bg-elevated); border: 1px solid var(--border-hairline); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-md); }
+    .audit-toggle { width: 100%; padding: 10px 14px; background: transparent; border: none; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--text-secondary); cursor: pointer; }
+    .audit-list { display: none; border-top: 1px solid var(--border-hairline); max-height: 180px; overflow-y: auto; padding: 8px 14px; font-size: 11.5px; }
+    .audit-list.open { display: block; }
+    .audit-item { padding: 6px 0; border-bottom: 1px solid var(--border-hairline); display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .audit-item:last-child { border-bottom: none; }
+    .audit-action { font-family: var(--font-mono); font-weight: 600; color: var(--text-primary); }
+    .audit-meta { color: var(--text-muted); font-size: 10.5px; text-align: right; white-space: nowrap; }
+
+    /* TOASTS */
+    .toast-stack { position: fixed; right: 20px; bottom: 20px; z-index: 200; display: flex; flex-direction: column; gap: 10px; max-width: 390px; width: calc(100% - 40px); pointer-events: none; }
+    .toast {
+      pointer-events: auto;
+      background: #0F172A;
+      color: #F8FAFC;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      animation: toast-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .toast-left { display: flex; align-items: center; gap: 10px; font-size: 13px; line-height: 1.35; }
+    .toast-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .toast-dot.success { background: #10B981; }
+    .toast-dot.info { background: #3B82F6; }
+    .toast-dot.warn { background: #F59E0B; }
+    .toast-dot.error { background: #FB7185; }
+    .toast-undo { background: rgba(255, 255, 255, 0.14); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background var(--transition-fast); }
+    .toast-undo:hover { background: rgba(255, 255, 255, 0.24); }
+    @keyframes toast-in { from { opacity: 0; transform: translateY(14px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+    #logVisitorForm {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+    /* RESPONSIVE */
+    @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .topbar-center { display: none; } }
+    @media (max-width: 640px) {
+      .topbar-inner { padding: 12px 16px; }
+      .container { padding: 16px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .kpi-card { padding: 14px; }
+      .kpi-value { font-size: 26px; }
+      .form-grid, .quick-host-grid { grid-template-columns: 1fr; }
+      .field.span-2 { grid-column: span 1; }
+      .hide-mobile { display: none; }
+    }
+
+    /* PRINT */
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { background: #FFFFFF !important; }
+      .topbar, .container, .toast-stack, #logVisitorModal, .badge-actions, .audit-panel, #closeBadgeModalBtn { display: none !important; }
+      #badgeModal { position: static !important; opacity: 1 !important; pointer-events: auto !important; background: #FFFFFF !important; padding: 0 !important; display: flex !important; align-items: center !important; justify-content: center !important; min-height: 100vh !important; }
+      .badge-modal-card { transform: none !important; max-height: none !important; padding: 0 !important; overflow: visible !important; }
+      .physical-badge { width: 340px !important; box-shadow: none !important; border: 1.5px solid #CBD5E1 !important; margin: 0 auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>
+            GatePass
+            <span class="mode-pill" id="apiModePill">Connecting…</span>
+          </h1>
+          <p>Digital Visitor &amp; Gate Pass System</p>
+        </div>
+      </div>
+
+      <div class="topbar-center" aria-live="off">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <span id="liveDate">—</span>
+        <span style="color: var(--border-strong);">•</span>
+        <span class="clock-time" id="liveTime">--:--:--</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost hide-mobile" id="refreshBtn" title="Refresh records from MySQL">
+          <svg id="refreshIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+            <path d="M16 16h5v5"/>
+          </svg>
+          Refresh
+        </button>
+
+        <button type="button" class="btn" id="exportCsvBtn" title="Export filtered log as CSV">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span class="hide-mobile">Export CSV</span>
+        </button>
+
+        <button type="button" class="btn btn-icon" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle Light / Dark mode">
+          <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+
+        <button type="button" class="btn btn-primary" id="openLogModalBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Log Visitor
+          <span class="kbd hide-mobile">N</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="api-banner" id="apiErrorBanner" role="alert">
+      <span id="apiErrorText">Unable to reach GatePass API.</span>
+      <button type="button" class="btn btn-sm" id="apiRetryBtn">Retry Connection</button>
+    </div>
+
+    <section class="kpi-grid" aria-label="Live Gate Statistics">
+      <button type="button" class="kpi-card" id="kpiOnSiteCard" data-filter="onsite">
+        <div class="kpi-top">
+          <span class="kpi-label">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            Currently On-Site
+          </span>
+          <span class="kpi-icon emerald">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="kpiOnSite">0</div>
+        <div class="kpi-meta" id="kpiOnSiteMeta">Click to filter active visitors</div>
+      </button>
+
+      <button type="button" class="kpi-card" id="kpiTodayCard" data-filter="today">
+        <div class="kpi-top">
+          <span class="kpi-label">Total Logged Today</span>
+          <span class="kpi-icon blue">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="kpiTotalToday">0</div>
+        <div class="kpi-meta" id="kpiTotalTodayMeta">Check-ins recorded today</div>
+      </button>
+
+      <button type="button" class="kpi-card" id="kpiSignedOutCard" data-filter="signedout">
+        <div class="kpi-top">
+          <span class="kpi-label">Signed Out Today</span>
+          <span class="kpi-icon slate">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="kpiSignedOutToday">0</div>
+        <div class="kpi-meta">Completed visits today</div>
+      </button>
+
+      <button type="button" class="kpi-card" id="kpiVehiclesCard" data-filter="vehicles">
+        <div class="kpi-top">
+          <span class="kpi-label">Vehicles On-Site</span>
+          <span class="kpi-icon amber">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="kpiVehiclesOnSite">0</div>
+        <div class="kpi-meta">Active visitor vehicles parked</div>
+      </button>
+    </section>
+
+    <section class="panel" aria-label="Visitor Gate Log">
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <div class="search-wrap">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input type="text" id="searchInput" class="search-input" placeholder="Search name, ID, phone, plate, company, host, pass code..." autocomplete="off" />
+            <div class="search-right">
+              <button type="button" id="clearSearchBtn" class="clear-btn" aria-label="Clear search">&times;</button>
+              <span class="kbd kbd-neutral hide-mobile" id="searchSlashHint">/</span>
+            </div>
+          </div>
+
+          <div class="segmented" role="tablist" aria-label="Status Filter">
+            <button type="button" class="seg-btn active" data-status="ALL">
+              All <span class="seg-count" id="countAll">0</span>
+            </button>
+            <button type="button" class="seg-btn" data-status="IN">
+              On-Site <span class="seg-count" id="countOnSite">0</span>
+            </button>
+            <button type="button" class="seg-btn" data-status="OUT">
+              Signed Out <span class="seg-count" id="countSignedOut">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="filter-group">
+            <select id="dateScopeSelect" class="select-control" aria-label="Date Scope">
+              <option value="today">Today's Log</option>
+              <option value="yesterday">Yesterday</option>
+              <option value="all">All Dates</option>
+              <option value="custom">Specific Date…</option>
+            </select>
+
+            <input type="date" id="customDateInput" class="date-control" style="display:none;" aria-label="Pick a specific date" />
+
+            <select id="purposeFilterSelect" class="select-control" aria-label="Filter by Purpose">
+              <option value="all">All Purposes</option>
+            </select>
+
+            <select id="sortSelect" class="select-control" aria-label="Sort Visitors">
+              <option value="time_in_desc">Newest First</option>
+              <option value="time_in_asc">Oldest First</option>
+              <option value="name_asc">Name (A–Z)</option>
+              <option value="name_desc">Name (Z–A)</option>
+              <option value="status_asc">Status (On-Site First)</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <button type="button" class="btn btn-sm mask-toggle active" id="maskToggleBtn" title="Toggle server-side ID number masking">
+              <svg id="eyeOffIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/>
+              </svg>
+              <svg id="eyeOnIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+              <span id="maskToggleText">Mask IDs</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="tableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Visitor</th>
+              <th>ID Number</th>
+              <th>Phone</th>
+              <th>Vehicle Reg</th>
+              <th>Purpose</th>
+              <th>Host Name</th>
+              <th>Time In / Out</th>
+              <th>Status</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="visitorTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="empty-state" id="emptyState" style="display:none;">
+        <div class="empty-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+        </div>
+        <h3 id="emptyStateTitle">No matching visitors found</h3>
+        <p id="emptyStateDesc">Try adjusting your search query, date scope, or purpose filter—or log a new visitor check-in.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+          <button type="button" class="btn" id="emptyClearBtn">Clear Filters</button>
+          <button type="button" class="btn btn-primary" id="emptyLogBtn">+ Log Visitor</button>
+        </div>
+      </div>
+
+      <div class="table-footer">
+        <span id="tableSummaryText">Loading records…</span>
+        <div class="pagination-controls">
+          <button type="button" class="btn btn-sm" id="prevPageBtn" disabled>Previous</button>
+          <span class="mono" id="pageIndicator">Page 1</span>
+          <button type="button" class="btn btn-sm" id="nextPageBtn" disabled>Next</button>
+        </div>
+        <span class="hide-mobile">Press <span class="kbd kbd-neutral">N</span> to log · <span class="kbd kbd-neutral">/</span> to search</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- LOG / EDIT VISITOR MODAL -->
+  <div class="modal-backdrop" id="logVisitorModal" role="dialog" aria-modal="true" aria-labelledby="logModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="logModalTitle">Log New Visitor</h2>
+          <p id="logModalSubtitle">Record visitor details and issue an instant digital gate pass.</p>
+        </div>
+        <button type="button" class="btn btn-icon btn-ghost" id="closeLogModalBtn" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="logVisitorForm" novalidate>
+        <div class="modal-body">
+          <div class="form-alert" id="formApiAlert" role="alert"></div>
+
+          <div class="form-grid">
+            <div class="field span-2">
+              <label for="fName">Full Name <span class="req">*</span></label>
+              <input type="text" id="fName" name="name" maxlength="120" placeholder="Enter visitor's full name" required />
+              <span class="field-error" id="errName">Please enter the visitor's full name (min 2 characters).</span>
+            </div>
+
+            <div class="field">
+              <label for="fIdNumber">ID / Passport Number <span class="req">*</span></label>
+              <input type="text" id="fIdNumber" name="id_number" class="mono" maxlength="60" placeholder="National ID or passport number" required />
+              <span class="field-error" id="errIdNumber">ID or Passport number is required (min 3 characters).</span>
+            </div>
+
+            <div class="field">
+              <label for="fPhone">Phone Number <span class="req">*</span></label>
+              <input type="tel" id="fPhone" name="phone" class="mono" maxlength="30" placeholder="Contact phone number" required />
+              <span class="field-error" id="errPhone">Please provide a valid contact phone number.</span>
+            </div>
+
+            <div class="field">
+              <label for="fCompany">Company / Organization <span class="opt">(optional)</span></label>
+              <input type="text" id="fCompany" name="company" maxlength="120" placeholder="Visitor's company or agency" />
+            </div>
+
+            <div class="field">
+              <label for="fVehicle">Vehicle Registration <span class="opt">(optional)</span></label>
+              <input type="text" id="fVehicle" name="vehicle_reg" class="mono" maxlength="30" placeholder="Leave blank for walk-in" style="text-transform: uppercase;" />
+            </div>
+
+            <div class="field">
+              <label for="fPurpose">Purpose of Visit <span class="req">*</span></label>
+              <select id="fPurpose" name="purpose" required>
+                <option value="">Select purpose…</option>
+              </select>
+              <span class="field-error" id="errPurpose">Please select the purpose of visit.</span>
+            </div>
+
+            <div class="field">
+              <label for="fBadgeNumber">Physical Badge # <span class="opt">(optional)</span></label>
+              <input type="text" id="fBadgeNumber" name="badge_number" class="mono" maxlength="20" placeholder="Optional lanyard tag number" />
+            </div>
+
+            <div class="field span-2">
+              <div class="field-label-row">
+                <label for="fHost">Host Name <span class="req">*</span></label>
+                <button type="button" class="btn-link" id="toggleQuickHostBtn">+ Add new host</button>
+              </div>
+              <input type="text" id="fHost" name="host_name" list="hostSuggestions" maxlength="120" placeholder="Search directory or enter host name" required />
+              <datalist id="hostSuggestions"></datalist>
+              <span class="field-error" id="errHost">Please enter the host's name.</span>
+
+              <div class="quick-host-box" id="quickHostBox">
+                <div class="quick-host-title">Add Host to Directory</div>
+                <div class="quick-host-grid">
+                  <input type="text" id="qhName" maxlength="120" placeholder="Full name *" />
+                  <input type="text" id="qhDepartment" maxlength="80" placeholder="Department *" />
+                  <input type="email" id="qhEmail" maxlength="160" placeholder="Email (optional)" />
+                  <input type="text" id="qhExt" maxlength="20" placeholder="Phone ext (optional)" />
+                </div>
+                <div class="quick-host-actions">
+                  <button type="button" class="btn btn-sm" id="qhCancelBtn">Cancel</button>
+                  <button type="button" class="btn btn-sm btn-primary" id="qhSaveBtn">Save Host</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field span-2">
+              <label for="fNotes">Notes <span class="opt">(optional)</span></label>
+              <textarea id="fNotes" name="notes" maxlength="500" placeholder="Optional delivery details, escort notes, or remarks"></textarea>
+            </div>
+          </div>
+
+          <label class="checkbox-row" id="openBadgeAfterRow" for="fOpenBadgeAfter">
+            <input type="checkbox" id="fOpenBadgeAfter" checked />
+            <span>Open printable visitor badge immediately after check-in</span>
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-signout" id="deleteVisitorBtn" style="display:none;">Delete Record</button>
+          <div class="footer-right">
+            <button type="button" class="btn" id="cancelLogModalBtn">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="submitVisitorBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              <span id="submitVisitorBtnText">Check In Visitor</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PRINTABLE VISITOR BADGE MODAL + AUDIT TRAIL -->
+  <div class="modal-backdrop" id="badgeModal" role="dialog" aria-modal="true" aria-label="Printable Visitor Badge">
+    <div class="badge-modal-card">
+      <div style="width:100%; display:flex; justify-content:flex-end;">
+        <button type="button" class="btn btn-icon" id="closeBadgeModalBtn" aria-label="Close badge preview" style="background:rgba(15,23,42,0.75); border-color:rgba(255,255,255,0.2); color:#FFF;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <article class="physical-badge" id="printableBadgeCard">
+        <div class="lanyard-area"><div class="lanyard-slot"></div></div>
+
+        <div class="badge-header">
+          <div class="badge-brand">
+            <div class="badge-brand-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+            </div>
+            <div>
+              <div class="badge-brand-title">VISITOR PASS</div>
+              <div class="badge-brand-sub">GatePass Security</div>
+            </div>
+          </div>
+          <span class="clearance-tag" id="badgeClearance">—</span>
+        </div>
+
+        <div class="badge-body">
+          <div class="badge-watermark active" id="badgeWatermark">—</div>
+
+          <div class="badge-meta-top">
+            <strong id="badgePassCode">—</strong>
+            <span id="badgeDate">—</span>
+          </div>
+
+          <h3 class="badge-visitor-name" id="badgeName">—</h3>
+          <div class="badge-company-line" id="badgeCompany" style="display:none;"></div>
+          <div class="badge-purpose-wrap">
+            <span class="purpose-pill purpose-slate" id="badgePurpose">—</span>
+            <span class="walkin-tag" id="badgePhysicalNo" style="display:none;"></span>
+          </div>
+
+          <div class="badge-grid">
+            <div>
+              <div class="badge-field-label">Host</div>
+              <div class="badge-field-value" id="badgeHost">—</div>
+            </div>
+            <div>
+              <div class="badge-field-label">ID Number</div>
+              <div class="badge-field-value mono" id="badgeIdNumber">—</div>
+            </div>
+            <div>
+              <div class="badge-field-label">Phone</div>
+              <div class="badge-field-value mono" id="badgePhone">—</div>
+            </div>
+            <div>
+              <div class="badge-field-label">Vehicle</div>
+              <div class="badge-field-value" id="badgeVehicle">PEDESTRIAN</div>
+            </div>
+            <div>
+              <div class="badge-field-label">Time In</div>
+              <div class="badge-field-value mono" id="badgeTimeIn">—</div>
+            </div>
+            <div>
+              <div class="badge-field-label">Status</div>
+              <div class="badge-field-value" id="badgeStatusText">—</div>
+            </div>
+          </div>
+
+          <div id="badgeNotesWrap" style="display:none; font-size:11px; color:#475569; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:8px 10px; margin-bottom:12px;">
+            <div class="badge-field-label">Notes</div>
+            <div id="badgeNotes"></div>
+          </div>
+
+          <div class="badge-codes">
+            <div class="badge-qr" id="badgeQrContainer" aria-label="Pass code pattern"></div>
+            <div class="badge-barcode-area">
+              <div id="badgeBarcodeContainer" style="width:100%;"></div>
+              <span class="badge-barcode-text" id="badgeBarcodeText">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="badge-status-strip active" id="badgeStatusStrip">—</div>
+      </article>
+
+      <div class="badge-actions">
+        <button type="button" class="btn btn-primary" id="printBadgeBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/>
+          </svg>
+          Print Badge
+        </button>
+
+        <button type="button" class="btn" id="copyBadgeInfoBtn" style="background:rgba(255,255,255,0.94); color:#0F172A; border-color:transparent;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+          </svg>
+          Copy Pass Info
+        </button>
+
+        <button type="button" class="btn" id="badgeEditBtn" style="background:rgba(255,255,255,0.94); color:#0F172A; border-color:transparent;">
+          Edit
+        </button>
+
+        <button type="button" class="btn btn-signout" id="badgeSignOutBtn" style="display:none;">
+          Sign Out Visitor
+        </button>
+      </div>
+
+      <div class="audit-panel">
+        <button type="button" class="audit-toggle" id="auditToggleBtn">
+          <span>Audit Trail (<span id="auditCount">0</span>)</span>
+          <span id="auditChevron">Show</span>
+        </button>
+        <div class="audit-list" id="auditList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script>
+    /* =====================================================================
+       1. LIVE API CLIENT (Zero mock/seed data — backed by Express + MySQL)
+       ===================================================================== */
+    const metaApiBase = document.querySelector('meta[name="api-base"]')?.content?.trim();
+    const API_BASE_URL = (metaApiBase || (
+      window.location.protocol === 'file:'
+        ? 'http://localhost:5000/api'
+        : `${window.location.origin}/api`
+    )).replace(/\/+$/, '');
+
+    const THEME_KEY = 'gatepass_theme_v1';
+    const PAGE_SIZE = 50;
+
+    async function apiRequest(path, options = {}) {
+      const headers = { ...(options.headers || {}) };
+      if (options.body && !headers['Content-Type']) {
+        headers['Content-Type'] = 'application/json';
+      }
+
+      const res = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
+      let payload = null;
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        payload = await res.json();
+      }
+
+      if (!res.ok || (payload && payload.success === false)) {
+        const message = payload?.error || `Request failed (${res.status})`;
+        const err = new Error(message);
+        err.status = res.status;
+        err.details = Array.isArray(payload?.details) ? payload.details : [];
+        throw err;
+      }
+
+      return payload;
+    }
+
+    const GatePassAPI = {
+      health() {
+        return apiRequest('/health');
+      },
+      listPurposes() {
+        return apiRequest('/purposes');
+      },
+      listHosts(q = '') {
+        const qs = q ? `?q=${encodeURIComponent(q)}` : '';
+        return apiRequest(`/hosts${qs}`);
+      },
+      createHost(body) {
+        return apiRequest('/hosts', { method: 'POST', body: JSON.stringify(body) });
+      },
+      listVisitors(params, signal) {
+        const qs = new URLSearchParams(params).toString();
+        return apiRequest(`/visitors?${qs}`, { signal });
+      },
+      getVisitor(id, { maskIds = true } = {}) {
+        return apiRequest(`/visitors/${encodeURIComponent(id)}?mask_ids=${maskIds ? 'true' : 'false'}`);
+      },
+      createVisitor(body) {
+        return apiRequest('/visitors', { method: 'POST', body: JSON.stringify(body) });
+      },
+      updateVisitor(id, body) {
+        return apiRequest(`/visitors/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(body) });
+      },
+      checkoutVisitor(id) {
+        return apiRequest(`/visitors/${encodeURIComponent(id)}/checkout`, { method: 'PATCH' });
+      },
+      undoCheckoutVisitor(id) {
+        return apiRequest(`/visitors/${encodeURIComponent(id)}/undo-checkout`, { method: 'PATCH' });
+      },
+      deleteVisitor(id) {
+        return apiRequest(`/visitors/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      },
+      logBadgePrint(id) {
+        return apiRequest(`/visitors/${encodeURIComponent(id)}/badge-print`, { method: 'POST' });
+      },
+      async exportCsv(params) {
+        const qs = new URLSearchParams(params).toString();
+        const res = await fetch(`${API_BASE_URL}/visitors/export?${qs}`);
+        if (!res.ok) {
+          let message = `CSV export failed (${res.status})`;
+          try {
+            const payload = await res.json();
+            if (payload?.error) message = payload.error;
+          } catch {}
+          throw new Error(message);
+        }
+        const blob = await res.blob();
+        const cd = res.headers.get('Content-Disposition') || '';
+        const match = cd.match(/filename="?([^";]+)"?/i);
+        const filename = match ? match[1] : `gatepass-visitors-${getTodayKey()}.csv`;
+        return { blob, filename };
+      },
+    };
+
+    /* =====================================================================
+       2. APPLICATION STATE & HELPERS
+       ===================================================================== */
+    const STATUS_LABELS = { IN: 'On-Site', OUT: 'Signed Out' };
+
+    const TOKEN_TO_CLASS = {
+      blue: 'purpose-blue',
+      amber: 'purpose-amber',
+      orange: 'purpose-amber',
+      yellow: 'purpose-amber',
+      violet: 'purpose-violet',
+      purple: 'purpose-violet',
+      indigo: 'purpose-violet',
+      cyan: 'purpose-cyan',
+      teal: 'purpose-cyan',
+      rose: 'purpose-rose',
+      red: 'purpose-rose',
+      pink: 'purpose-rose',
+      emerald: 'purpose-emerald',
+      green: 'purpose-emerald',
+      slate: 'purpose-slate',
+      gray: 'purpose-slate',
+      grey: 'purpose-slate',
+    };
+
+    const FALLBACK_PURPOSE_CLASSES = [
+      'purpose-blue', 'purpose-amber', 'purpose-violet',
+      'purpose-cyan', 'purpose-rose', 'purpose-emerald', 'purpose-slate',
+    ];
+
+    const AVATAR_COLORS = [
+      '#2563EB', '#059669', '#7C3AED', '#D97706', '#0891B2', '#E11D48', '#4F46E5', '#0D9488',
+    ];
+
+    const state = {
+      visitors: [],
+      pagination: { total: 0, limit: PAGE_SIZE, offset: 0, returned: 0 },
+      tabCounts: { ALL: 0, IN: 0, OUT: 0 },
+      summary: {
+        currently_on_site: 0,
+        overnight_on_site: 0,
+        vehicles_on_site: 0,
+        total_today: 0,
+        on_site_today: 0,
+        checked_out_today: 0,
+        with_vehicles_today: 0,
+        avg_duration_minutes: 0,
+      },
+      purposes: [],
+      hosts: [],
+      search: '',
+      statusFilter: 'ALL',
+      dateScope: 'today',
+      customDate: '',
+      purposeFilter: 'all',
+      sort: 'time_in_desc',
+      onlyVehicles: false,
+      maskIds: true,
+      activeBadgeId: null,
+      activeBadgeVisitor: null,
+      editingVisitorId: null,
+      deleteArmedId: null,
+      fetchedAtMs: Date.now(),
+      listAbort: null,
+      searchTimer: null,
+      apiOnline: false,
+      loadError: null,
+    };
+
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function hashString(str) {
+      let h = 2166136261;
+      const s = String(str || '');
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function getAvatarColor(name) {
+      return AVATAR_COLORS[hashString(name) % AVATAR_COLORS.length];
+    }
+
+    function getInitials(name) {
+      const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return 'V';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function parseServerDate(raw) {
+      if (!raw) return null;
+      const s = String(raw).trim();
+      const mysqlMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/);
+      if (mysqlMatch && !/[zZ]|[+-]\d{2}:?\d{2}$/.test(s)) {
+        const [, y, m, d, hh, mm, ss] = mysqlMatch;
+        return new Date(Number(y), Number(m) - 1, Number(d), Number(hh), Number(mm), Number(ss));
+      }
+      const parsed = new Date(s);
+      return Number.isNaN(parsed.getTime()) ? null : parsed;
+    }
+
+    function getLocalDateKey(raw) {
+      const d = parseServerDate(raw);
+      if (!d) return '';
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getTodayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatTime(raw) {
+      const d = parseServerDate(raw);
+      if (!d) return '—';
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
+    }
+
+    function formatShortDate(raw) {
+      const d = parseServerDate(raw);
+      if (!d) return '—';
+      return d.toLocaleDateString([], { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
+    }
+
+    function formatDateTime(raw) {
+      const d = parseServerDate(raw);
+      if (!d) return '—';
+      return `${formatShortDate(raw)} ${formatTime(raw)}`;
+    }
+
+    function formatMinutes(totalMins) {
+      const mins = Math.max(0, Math.floor(Number(totalMins) || 0));
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return h > 0 ? `${h}h ${m}m` : `${m}m`;
+    }
+
+    function computeLiveDurationMinutes(baseMins) {
+      const elapsed = Math.max(0, Math.floor((Date.now() - state.fetchedAtMs) / 60000));
+      return Math.max(0, (Number(baseMins) || 0) + elapsed);
+    }
+
+    function getPurposeMeta(purposeName) {
+      return state.purposes.find((p) => p.name === purposeName) || null;
+    }
+
+    function getPurposeClass(purposeName) {
+      const meta = getPurposeMeta(purposeName);
+      if (meta && meta.color_token) {
+        const key = String(meta.color_token).trim().toLowerCase();
+        if (TOKEN_TO_CLASS[key]) return TOKEN_TO_CLASS[key];
+      }
+      return FALLBACK_PURPOSE_CLASSES[hashString(purposeName) % FALLBACK_PURPOSE_CLASSES.length];
+    }
+
+    function getClearanceLabel(purposeName) {
+      const meta = getPurposeMeta(purposeName);
+      if (meta && Number(meta.requires_vehicle_check) === 1) return 'VEHICLE CHECK';
+      return 'STANDARD';
+    }
+
+    function setApiStatus(online, errorMessage = null) {
+      state.apiOnline = online;
+      state.loadError = errorMessage;
+      const pill = document.getElementById('apiModePill');
+      const banner = document.getElementById('apiErrorBanner');
+      const errText = document.getElementById('apiErrorText');
+
+      if (online) {
+        pill.className = 'mode-pill online';
+        pill.textContent = 'Live · MySQL API';
+        banner.classList.remove('visible');
+      } else {
+        pill.className = 'mode-pill offline';
+        pill.textContent = 'Offline · API Error';
+        errText.textContent = errorMessage || `Cannot reach GatePass API at ${API_BASE_URL}.`;
+        banner.classList.add('visible');
+      }
+    }
+
+    /* DETERMINISTIC INLINE SVG PASS GRAPHICS */
+    function generateQRSVG(seedText) {
+      const size = 21;
+      const cell = 3;
+      let seed = hashString(seedText);
+      const nextBit = () => {
+        seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+        return (seed >>> 24) & 1;
+      };
+      const isFinder = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+      const drawFinder = (x, y) => `
+        <rect x="${x * cell}" y="${y * cell}" width="${7 * cell}" height="${7 * cell}" fill="#0F172A"/>
+        <rect x="${(x + 1) * cell}" y="${(y + 1) * cell}" width="${5 * cell}" height="${5 * cell}" fill="#FFFFFF"/>
+        <rect x="${(x + 2) * cell}" y="${(y + 2) * cell}" width="${3 * cell}" height="${3 * cell}" fill="#0F172A"/>
+      `;
+      let rects = drawFinder(0, 0) + drawFinder(size - 7, 0) + drawFinder(0, size - 7);
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (isFinder(r, c)) continue;
+          if ((r === 7 && c < 8) || (c === 7 && r < 8) || (r === 7 && c >= size - 8) || (c === 7 && r >= size - 8)) continue;
+          if (nextBit() === 1) {
+            rects += `<rect x="${c * cell}" y="${r * cell}" width="${cell}" height="${cell}" fill="#0F172A"/>`;
+          }
+        }
+      }
+      const dim = size * cell;
+      return `<svg viewBox="0 0 ${dim} ${dim}" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
+    }
+
+    function generateBarcodeSVG(seedText) {
+      let seed = hashString(`${seedText}_bar`);
+      const next = () => {
+        seed = (Math.imul(1103515245, seed) + 12345) >>> 0;
+        return seed;
+      };
+      let x = 2;
+      let bars = `<rect x="${x}" y="2" width="2" height="38" fill="#0F172A"/>`; x += 4;
+      bars += `<rect x="${x}" y="2" width="2" height="38" fill="#0F172A"/>`; x += 5;
+      while (x < 176) {
+        const w = (next() % 3) + 1;
+        const gap = (next() % 3) + 1.5;
+        bars += `<rect x="${x}" y="2" width="${w}" height="34" fill="#0F172A"/>`;
+        x += w + gap;
+      }
+      bars += `<rect x="180" y="2" width="2" height="38" fill="#0F172A"/>`;
+      bars += `<rect x="184" y="2" width="2" height="38" fill="#0F172A"/>`;
+      return `<svg class="badge-barcode-svg" viewBox="0 0 188 42" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">${bars}</svg>`;
+    }
+
+    /* DYNAMIC REFERENCE DATA */
+    function renderPurposeOptions() {
+      const filterSel = document.getElementById('purposeFilterSelect');
+      const formSel = document.getElementById('fPurpose');
+      const currentFilter = state.purposeFilter;
+      const currentFormVal = formSel.value;
+
+      filterSel.innerHTML =
+        '<option value="all">All Purposes</option>' +
+        state.purposes
+          .map((p) => `<option value="${escapeHTML(p.name)}">${escapeHTML(p.name)}</option>`)
+          .join('');
+      if ([...filterSel.options].some((o) => o.value === currentFilter)) {
+        filterSel.value = currentFilter;
+      } else {
+        state.purposeFilter = 'all';
+        filterSel.value = 'all';
+      }
+
+      const placeholder = state.purposes.length ? 'Select purpose…' : 'No visit purposes configured';
+      formSel.innerHTML =
+        `<option value="">${placeholder}</option>` +
+        state.purposes
+          .map((p) => `<option value="${escapeHTML(p.name)}">${escapeHTML(p.name)}</option>`)
+          .join('');
+      if (currentFormVal && [...formSel.options].some((o) => o.value === currentFormVal)) {
+        formSel.value = currentFormVal;
+      }
+    }
+
+    function renderHostSuggestions() {
+      const dl = document.getElementById('hostSuggestions');
+      dl.innerHTML = state.hosts
+        .map((h) => `<option value="${escapeHTML(h.full_name)}" label="${escapeHTML(h.department || '')}"></option>`)
+        .join('');
+    }
+
+    async function loadReferenceData() {
+      const [purposesRes, hostsRes] = await Promise.allSettled([
+        GatePassAPI.listPurposes(),
+        GatePassAPI.listHosts(),
+      ]);
+
+      if (purposesRes.status === 'fulfilled') {
+        state.purposes = Array.isArray(purposesRes.value?.data) ? purposesRes.value.data : [];
+      } else {
+        state.purposes = [];
+        showToast('Could not load visit purposes from server.', 'warn');
+      }
+      renderPurposeOptions();
+
+      if (hostsRes.status === 'fulfilled') {
+        state.hosts = Array.isArray(hostsRes.value?.data) ? hostsRes.value.data : [];
+      } else {
+        state.hosts = [];
+      }
+      renderHostSuggestions();
+    }
+
+    /* SERVER-DRIVEN QUERY BUILDER & RENDERING */
+    function buildQueryParams({ includePagination = true } = {}) {
+      const params = {
+        sort: state.sort,
+        mask_ids: state.maskIds ? 'true' : 'false',
+      };
+      if (state.search.trim()) params.search = state.search.trim();
+      if (state.statusFilter !== 'ALL') params.status = state.statusFilter;
+      if (state.purposeFilter !== 'all') params.purpose = state.purposeFilter;
+      if (state.onlyVehicles) params.vehicle_only = 'true';
+      params.date = (state.dateScope === 'custom' && state.customDate) ? state.customDate : state.dateScope;
+
+      if (includePagination) {
+        params.limit = String(state.pagination.limit);
+        params.offset = String(state.pagination.offset);
+      }
+      return params;
+    }
+
+    async function fetchVisitors() {
+      if (state.listAbort) state.listAbort.abort();
+      const controller = new AbortController();
+      state.listAbort = controller;
+
+      const wrap = document.getElementById('tableWrap');
+      wrap.classList.add('loading');
+
+      try {
+        const res = await GatePassAPI.listVisitors(buildQueryParams(), controller.signal);
+        state.visitors = Array.isArray(res.data) ? res.data : [];
+        state.pagination = res.pagination || { total: state.visitors.length, limit: PAGE_SIZE, offset: 0, returned: state.visitors.length };
+        state.tabCounts = res.tab_counts || { ALL: state.pagination.total, IN: 0, OUT: 0 };
+        if (res.summary) state.summary = res.summary;
+        state.fetchedAtMs = Date.now();
+        setApiStatus(true);
+        renderTable();
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        setApiStatus(false, err.message);
+        state.visitors = [];
+        renderTable(err.message);
+      } finally {
+        if (state.listAbort === controller) {
+          wrap.classList.remove('loading');
+          document.getElementById('refreshIcon').classList.remove('spin');
+        }
+      }
+    }
+
+    function updateKPIs() {
+      const s = state.summary;
+      document.getElementById('kpiOnSite').textContent = s.currently_on_site ?? 0;
+      document.getElementById('kpiTotalToday').textContent = s.total_today ?? 0;
+      document.getElementById('kpiSignedOutToday').textContent = s.checked_out_today ?? 0;
+      document.getElementById('kpiVehiclesOnSite').textContent = s.vehicles_on_site ?? 0;
+
+      document.getElementById('kpiOnSiteMeta').textContent = s.overnight_on_site > 0
+        ? `Includes ${s.overnight_on_site} overnight ${s.overnight_on_site === 1 ? 'stay' : 'stays'}`
+        : 'Click to filter active visitors';
+
+      document.getElementById('kpiTotalTodayMeta').textContent = s.avg_duration_minutes > 0
+        ? `Avg visit duration: ${formatMinutes(s.avg_duration_minutes)}`
+        : 'Check-ins recorded today';
+
+      document.getElementById('kpiOnSiteCard').classList.toggle('active-emerald', state.statusFilter === 'IN' && !state.onlyVehicles);
+      document.getElementById('kpiTodayCard').classList.toggle('active', state.dateScope === 'today' && state.statusFilter === 'ALL' && !state.onlyVehicles);
+      document.getElementById('kpiSignedOutCard').classList.toggle('active', state.dateScope === 'today' && state.statusFilter === 'OUT' && !state.onlyVehicles);
+      document.getElementById('kpiVehiclesCard').classList.toggle('active', state.onlyVehicles);
+
+      document.getElementById('countAll').textContent = state.tabCounts.ALL ?? 0;
+      document.getElementById('countOnSite').textContent = state.tabCounts.IN ?? 0;
+      document.getElementById('countSignedOut').textContent = state.tabCounts.OUT ?? 0;
+    }
+
+    function renderTable(errorMsg = null) {
+      updateKPIs();
+      const rows = state.visitors;
+      const tbody = document.getElementById('visitorTableBody');
+      const emptyState = document.getElementById('emptyState');
+      const emptyTitle = document.getElementById('emptyStateTitle');
+      const emptyDesc = document.getElementById('emptyStateDesc');
+      const summaryText = document.getElementById('tableSummaryText');
+      const { total, limit, offset } = state.pagination;
+
+      const currentPage = Math.floor(offset / limit) + 1;
+      const totalPages = Math.max(1, Math.ceil(total / limit));
+      document.getElementById('pageIndicator').textContent = `Page ${currentPage} / ${totalPages}`;
+      document.getElementById('prevPageBtn').disabled = offset <= 0 || Boolean(errorMsg);
+      document.getElementById('nextPageBtn').disabled = offset + rows.length >= total || Boolean(errorMsg);
+
+      if (errorMsg) {
+        tbody.innerHTML = '';
+        emptyTitle.textContent = 'Could not load visitor records';
+        emptyDesc.textContent = errorMsg;
+        document.getElementById('emptyClearBtn').style.display = 'none';
+        emptyState.style.display = 'flex';
+        summaryText.textContent = 'Connection error';
+        return;
+      }
+
+      document.getElementById('emptyClearBtn').style.display = 'inline-flex';
+      const startIdx = total === 0 ? 0 : offset + 1;
+      const endIdx = offset + rows.length;
+      summaryText.textContent = total === 0
+        ? 'Showing 0 records'
+        : `Showing ${startIdx}–${endIdx} of ${total} ${total === 1 ? 'record' : 'records'}${state.onlyVehicles ? ' · Vehicles only' : ''}`;
+
+      if (rows.length === 0) {
+        tbody.innerHTML = '';
+        emptyTitle.textContent = 'No matching visitors found';
+        emptyDesc.textContent = 'Try adjusting your search query, date scope, or purpose filter—or log a new visitor check-in.';
+        emptyState.style.display = 'flex';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+      const todayKey = getTodayKey();
+
+      tbody.innerHTML = rows.map((v) => {
+        const isOnSite = v.status === 'IN';
+        const purposeClass = getPurposeClass(v.purpose);
+        const isToday = getLocalDateKey(v.time_in) === todayKey;
+        const durationMins = isOnSite
+          ? computeLiveDurationMinutes(v.duration_minutes)
+          : Number(v.duration_minutes || 0);
+        const durationLabel = formatMinutes(durationMins);
+
+        const vehicleHtml = v.vehicle_reg
+          ? `<span class="plate-chip">${escapeHTML(v.vehicle_reg)}</span>`
+          : `<span class="walkin-tag">Walk-in</span>`;
+
+        const statusHtml = isOnSite
+          ? `<span class="status-pill status-onsite"><span class="pulse-dot" style="width:6px;height:6px;"></span>${STATUS_LABELS.IN}</span>`
+          : `<span class="status-pill status-signedout">${STATUS_LABELS.OUT}</span>`;
+
+        const signOutBtn = isOnSite
+          ? `<button type="button" class="btn btn-sm btn-signout" data-action="signout" data-id="${v.id}">Sign Out</button>`
+          : '';
+
+        const metaParts = [v.pass_code];
+        if (v.company) metaParts.push(v.company);
+        if (v.badge_number) metaParts.push(`Tag #${v.badge_number}`);
+
+        return `
+          <tr>
+            <td>
+              <div class="visitor-cell">
+                <div class="avatar" style="background:${getAvatarColor(v.name)}">${escapeHTML(getInitials(v.name))}</div>
+                <div>
+                  <div class="visitor-name">${escapeHTML(v.name)}</div>
+                  <div class="pass-code-sub">${escapeHTML(metaParts.join(' · '))}</div>
+                </div>
+              </div>
+            </td>
+            <td class="mono">${escapeHTML(v.id_number)}</td>
+            <td class="mono" style="white-space:nowrap;">${escapeHTML(v.phone)}</td>
+            <td>${vehicleHtml}</td>
+            <td><span class="purpose-pill ${purposeClass}">${escapeHTML(v.purpose)}</span></td>
+            <td>
+              <div style="font-weight:500;">${escapeHTML(v.host_name)}</div>
+              ${v.host_department ? `<div class="sub-muted">${escapeHTML(v.host_department)}</div>` : ''}
+            </td>
+            <td class="time-cell">
+              <div class="time-in">${formatTime(v.time_in)}${!isToday ? ` <span style="font-weight:400;color:var(--text-muted);font-size:11px;">(${formatShortDate(v.time_in)})</span>` : ''}</div>
+              <div class="time-out-sub">
+                ${isOnSite
+                  ? `<span class="duration-live" data-base-mins="${Number(v.duration_minutes || 0)}">${durationLabel} on-site</span>`
+                  : `<span>Out ${formatTime(v.time_out)} · ${durationLabel}</span>`}
+              </div>
+            </td>
+            <td>${statusHtml}</td>
+            <td>
+              <div class="actions-cell">
+                <button type="button" class="btn btn-sm" data-action="badge" data-id="${v.id}" title="View printable badge &amp; audit trail">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="14" x="3" y="5" rx="2"/><path d="M7 15h4"/><path d="M15 11h2"/><circle cx="9" cy="10" r="2"/>
+                  </svg>
+                  Badge
+                </button>
+                <button type="button" class="btn btn-icon-sm btn-ghost" data-action="edit" data-id="${v.id}" title="Edit visitor record" aria-label="Edit visitor">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+                  </svg>
+                </button>
+                ${signOutBtn}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /* MODALS */
+    const logModal = document.getElementById('logVisitorModal');
+    const badgeModal = document.getElementById('badgeModal');
+
+    function resetDeleteButton() {
+      state.deleteArmedId = null;
+      document.getElementById('deleteVisitorBtn').textContent = 'Delete Record';
+    }
+
+    function openLogModal() {
+      state.editingVisitorId = null;
+      document.getElementById('logVisitorForm').reset();
+      document.getElementById('logModalTitle').textContent = 'Log New Visitor';
+      document.getElementById('logModalSubtitle').textContent = 'Record visitor details and issue an instant digital gate pass.';
+      document.getElementById('submitVisitorBtnText').textContent = 'Check In Visitor';
+      document.getElementById('openBadgeAfterRow').style.display = 'flex';
+      document.getElementById('fOpenBadgeAfter').checked = true;
+      document.getElementById('deleteVisitorBtn').style.display = 'none';
+      document.getElementById('quickHostBox').classList.remove('open');
+      resetDeleteButton();
+      clearFormErrors();
+      logModal.classList.add('open');
+      setTimeout(() => document.getElementById('fName').focus(), 60);
+    }
+
+    async function openEditModal(visitorId) {
+      clearFormErrors();
+      resetDeleteButton();
+      document.getElementById('quickHostBox').classList.remove('open');
+
+      try {
+        // Always fetch unmasked record so masked ID strings never overwrite real DB values
+        const res = await GatePassAPI.getVisitor(visitorId, { maskIds: false });
+        const v = res.data;
+        if (!v) throw new Error('Visitor record not found.');
+
+        state.editingVisitorId = v.id;
+        document.getElementById('logModalTitle').textContent = `Edit Visitor · ${v.pass_code}`;
+        document.getElementById('logModalSubtitle').textContent = 'Update visitor information without altering check-in or sign-out timestamps.';
+        document.getElementById('submitVisitorBtnText').textContent = 'Save Changes';
+        document.getElementById('openBadgeAfterRow').style.display = 'none';
+
+        document.getElementById('fName').value = v.name || '';
+        document.getElementById('fIdNumber').value = v.id_number || '';
+        document.getElementById('fPhone').value = v.phone || '';
+        document.getElementById('fCompany').value = v.company || '';
+        document.getElementById('fVehicle').value = v.vehicle_reg || '';
+        document.getElementById('fBadgeNumber').value = v.badge_number || '';
+        document.getElementById('fHost').value = v.host_name || '';
+        document.getElementById('fNotes').value = v.notes || '';
+
+        const purposeSel = document.getElementById('fPurpose');
+        if (v.purpose && ![...purposeSel.options].some((o) => o.value === v.purpose)) {
+          const opt = document.createElement('option');
+          opt.value = v.purpose;
+          opt.textContent = v.purpose;
+          purposeSel.appendChild(opt);
+        }
+        purposeSel.value = v.purpose || '';
+
+        const delBtn = document.getElementById('deleteVisitorBtn');
+        delBtn.style.display = 'inline-flex';
+        delBtn.textContent = 'Delete Record';
+
+        logModal.classList.add('open');
+        setTimeout(() => document.getElementById('fName').focus(), 60);
+      } catch (err) {
+        showToast(err.message || 'Could not load visitor record for editing.', 'error');
+      }
+    }
+
+    function closeLogModal() {
+      logModal.classList.remove('open');
+      state.editingVisitorId = null;
+      resetDeleteButton();
+      document.getElementById('logVisitorForm').reset();
+      document.getElementById('quickHostBox').classList.remove('open');
+      clearFormErrors();
+    }
+
+    function renderBadgeContent(v, auditLogs = []) {
+      state.activeBadgeVisitor = v;
+      const isOnSite = v.status === 'IN';
+
+      document.getElementById('badgePassCode').textContent = v.pass_code || '—';
+      document.getElementById('badgeDate').textContent = formatShortDate(v.time_in);
+      document.getElementById('badgeName').textContent = v.name || '—';
+
+      const compEl = document.getElementById('badgeCompany');
+      if (v.company) {
+        compEl.textContent = v.company;
+        compEl.style.display = 'block';
+      } else {
+        compEl.style.display = 'none';
+      }
+
+      document.getElementById('badgeHost').textContent = v.host_department
+        ? `${v.host_name} (${v.host_department})`
+        : (v.host_name || '—');
+      document.getElementById('badgeIdNumber').textContent = v.id_number || '—';
+      document.getElementById('badgePhone').textContent = v.phone || '—';
+      document.getElementById('badgeVehicle').innerHTML = v.vehicle_reg
+        ? `<span class="plate-chip" style="padding:1px 6px;font-size:10.5px;">${escapeHTML(v.vehicle_reg)}</span>`
+        : 'PEDESTRIAN';
+      document.getElementById('badgeTimeIn').textContent = formatTime(v.time_in);
+      document.getElementById('badgeStatusText').textContent = isOnSite
+        ? STATUS_LABELS.IN
+        : `Out ${formatTime(v.time_out)}`;
+      document.getElementById('badgeClearance').textContent = getClearanceLabel(v.purpose);
+
+      const purposeEl = document.getElementById('badgePurpose');
+      purposeEl.textContent = v.purpose || '—';
+      purposeEl.className = `purpose-pill ${getPurposeClass(v.purpose)}`;
+
+      const physEl = document.getElementById('badgePhysicalNo');
+      if (v.badge_number) {
+        physEl.textContent = `Tag #${v.badge_number}`;
+        physEl.style.display = 'inline-flex';
+      } else {
+        physEl.style.display = 'none';
+      }
+
+      const notesWrap = document.getElementById('badgeNotesWrap');
+      if (v.notes) {
+        document.getElementById('badgeNotes').textContent = v.notes;
+        notesWrap.style.display = 'block';
+      } else {
+        notesWrap.style.display = 'none';
+      }
+
+      const strip = document.getElementById('badgeStatusStrip');
+      const watermark = document.getElementById('badgeWatermark');
+      strip.className = `badge-status-strip ${isOnSite ? 'active' : 'closed'}`;
+      strip.textContent = isOnSite ? 'ACTIVE ON-SITE' : 'SIGNED OUT · PASS CLOSED';
+      watermark.className = `badge-watermark ${isOnSite ? 'active' : 'closed'}`;
+      watermark.textContent = isOnSite ? 'ACTIVE ON-SITE' : 'SIGNED OUT';
+
+      document.getElementById('badgeQrContainer').innerHTML = generateQRSVG(v.pass_code || String(v.id));
+      document.getElementById('badgeBarcodeContainer').innerHTML = generateBarcodeSVG(v.pass_code || String(v.id));
+      document.getElementById('badgeBarcodeText').textContent = v.pass_code || '—';
+      document.getElementById('badgeSignOutBtn').style.display = isOnSite ? 'inline-flex' : 'none';
+
+      document.getElementById('auditCount').textContent = auditLogs.length;
+      const list = document.getElementById('auditList');
+      if (auditLogs.length === 0) {
+        list.innerHTML = '<div style="padding:6px 0;color:var(--text-muted);">No audit entries yet.</div>';
+      } else {
+        list.innerHTML = auditLogs.map((a) => `
+          <div class="audit-item">
+            <div>
+              <div class="audit-action">${escapeHTML(a.action)}</div>
+              <div style="color:var(--text-muted);font-size:10.5px;">by ${escapeHTML(a.actor || 'system')}</div>
+            </div>
+            <div class="audit-meta">${escapeHTML(formatDateTime(a.created_at))}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    async function openBadgeModal(visitorId) {
+      state.activeBadgeId = visitorId;
+      const cached = state.visitors.find((item) => item.id === visitorId);
+      if (cached) renderBadgeContent(cached, []);
+      badgeModal.classList.add('open');
+
+      try {
+        const res = await GatePassAPI.getVisitor(visitorId, { maskIds: state.maskIds });
+        if (state.activeBadgeId === visitorId && res.data) {
+          renderBadgeContent(res.data, Array.isArray(res.audit_logs) ? res.audit_logs : []);
+        }
+      } catch (err) {
+        showToast(err.message || 'Could not load audit trail.', 'warn');
+      }
+    }
+
+    function closeBadgeModal() {
+      badgeModal.classList.remove('open');
+      state.activeBadgeId = null;
+      state.activeBadgeVisitor = null;
+      document.getElementById('auditList').classList.remove('open');
+      document.getElementById('auditChevron').textContent = 'Show';
+    }
+
+    /* TOASTS */
+    function showToast(message, type = 'success', undoCallback = null) {
+      const stack = document.getElementById('toastStack');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+
+      const left = document.createElement('div');
+      left.className = 'toast-left';
+      left.innerHTML = `<span class="toast-dot ${type}"></span><span>${escapeHTML(message)}</span>`;
+      toast.appendChild(left);
+
+      let timer;
+      if (undoCallback) {
+        const undoBtn = document.createElement('button');
+        undoBtn.type = 'button';
+        undoBtn.className = 'toast-undo';
+        undoBtn.textContent = 'Undo';
+        undoBtn.addEventListener('click', () => {
+          clearTimeout(timer);
+          undoCallback();
+          toast.remove();
+        });
+        toast.appendChild(undoBtn);
+      }
+
+      stack.appendChild(toast);
+      timer = setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 200ms ease';
+        setTimeout(() => toast.remove(), 220);
+      }, undoCallback ? 6000 : 3800);
+    }
+
+    /* FORM VALIDATION & MUTATIONS */
+    function clearFormErrors() {
+      document.querySelectorAll('.field-error').forEach((el) => el.classList.remove('visible'));
+      document.querySelectorAll('#logVisitorForm input, #logVisitorForm select, #logVisitorForm textarea')
+        .forEach((el) => el.classList.remove('error'));
+      const alertBox = document.getElementById('formApiAlert');
+      alertBox.classList.remove('visible');
+      alertBox.textContent = '';
+    }
+
+    function setFieldError(inputId, errId) {
+      document.getElementById(inputId).classList.add('error');
+      document.getElementById(errId).classList.add('visible');
+    }
+
+    function showFormAlert(message, details = []) {
+      const alertBox = document.getElementById('formApiAlert');
+      alertBox.textContent = details.length ? `${message} ${details.join(' ')}` : message;
+      alertBox.classList.add('visible');
+    }
+
+    function findHostIdByName(name) {
+      const clean = String(name || '').trim().toLowerCase();
+      if (!clean) return null;
+      const match = state.hosts.find((h) => h.full_name.trim().toLowerCase() === clean);
+      return match ? match.id : null;
+    }
+
+    async function handleSignOut(id) {
+      try {
+        const res = await GatePassAPI.checkoutVisitor(id);
+        const updated = res.data;
+        if (res.summary) state.summary = res.summary;
+        await fetchVisitors();
+        if (state.activeBadgeId === id) await openBadgeModal(id);
+
+        showToast(`${updated.name} signed out successfully.`, 'info', async () => {
+          try {
+            const undoRes = await GatePassAPI.undoCheckoutVisitor(id);
+            if (undoRes.summary) state.summary = undoRes.summary;
+            await fetchVisitors();
+            if (state.activeBadgeId === id) await openBadgeModal(id);
+            showToast(`${updated.name} restored to On-Site.`, 'success');
+          } catch (undoErr) {
+            showToast(undoErr.message || 'Could not undo sign-out.', 'error');
+          }
+        });
+      } catch (err) {
+        showToast(err.message || 'Could not sign out visitor.', 'error');
+      }
+    }
+
+    async function handleExportCSV() {
+      const btn = document.getElementById('exportCsvBtn');
+      btn.disabled = true;
+      try {
+        const { blob, filename } = await GatePassAPI.exportCsv(buildQueryParams({ includePagination: false }));
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`Downloaded ${filename}.`, 'success');
+      } catch (err) {
+        showToast(err.message || 'CSV export failed.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+
+    /* THEME, MASK ICON & CLOCK */
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeIconSun').style.display = theme === 'dark' ? 'block' : 'none';
+      document.getElementById('themeIconMoon').style.display = theme === 'dark' ? 'none' : 'block';
+      try { localStorage.setItem(THEME_KEY, theme); } catch {}
+    }
+
+    function applyMaskIcon() {
+      const btn = document.getElementById('maskToggleBtn');
+      btn.classList.toggle('active', state.maskIds);
+      document.getElementById('maskToggleText').textContent = state.maskIds ? 'Mask IDs' : 'IDs Visible';
+      document.getElementById('eyeOffIcon').style.display = state.maskIds ? 'block' : 'none';
+      document.getElementById('eyeOnIcon').style.display = state.maskIds ? 'none' : 'block';
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('liveDate').textContent = now.toLocaleDateString([], {
+        weekday: 'short', month: 'short', day: 'numeric', year: 'numeric',
+      });
+      document.getElementById('liveTime').textContent = now.toLocaleTimeString([], {
+        hour: '2-digit', minute: '2-digit', second: '2-digit',
+      });
+      document.querySelectorAll('[data-base-mins]').forEach((el) => {
+        const base = Number(el.getAttribute('data-base-mins') || 0);
+        el.textContent = `${formatMinutes(computeLiveDurationMinutes(base))} on-site`;
+      });
+    }
+
+    function syncFilterUI() {
+      document.getElementById('searchInput').value = state.search;
+      document.getElementById('clearSearchBtn').classList.toggle('visible', state.search.length > 0);
+      document.getElementById('searchSlashHint').style.display = state.search.length > 0 ? 'none' : 'inline-flex';
+      document.getElementById('dateScopeSelect').value = state.dateScope;
+      document.getElementById('customDateInput').style.display = state.dateScope === 'custom' ? 'inline-block' : 'none';
+      document.getElementById('purposeFilterSelect').value = state.purposeFilter;
+      document.getElementById('sortSelect').value = state.sort;
+      document.querySelectorAll('.seg-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-status') === state.statusFilter);
+      });
+    }
+
+    /* EVENT LISTENERS & INITIALIZATION */
+    function bindEvents() {
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme') || 'light';
+        applyTheme(current === 'dark' ? 'light' : 'dark');
+      });
+
+      document.getElementById('openLogModalBtn').addEventListener('click', openLogModal);
+      document.getElementById('emptyLogBtn').addEventListener('click', openLogModal);
+      document.getElementById('exportCsvBtn').addEventListener('click', handleExportCSV);
+
+      const refreshAll = async () => {
+        document.getElementById('refreshIcon').classList.add('spin');
+        try {
+          await GatePassAPI.health();
+          setApiStatus(true);
+          await loadReferenceData();
+          await fetchVisitors();
+        } catch (err) {
+          setApiStatus(false, `Cannot reach GatePass API at ${API_BASE_URL} (${err.message}).`);
+          renderTable(err.message);
+          document.getElementById('refreshIcon').classList.remove('spin');
+        }
+      };
+      document.getElementById('refreshBtn').addEventListener('click', refreshAll);
+      document.getElementById('apiRetryBtn').addEventListener('click', refreshAll);
+
+      document.getElementById('closeLogModalBtn').addEventListener('click', closeLogModal);
+      document.getElementById('cancelLogModalBtn').addEventListener('click', closeLogModal);
+      logModal.addEventListener('click', (e) => { if (e.target === logModal) closeLogModal(); });
+
+      document.getElementById('closeBadgeModalBtn').addEventListener('click', closeBadgeModal);
+      badgeModal.addEventListener('click', (e) => { if (e.target === badgeModal) closeBadgeModal(); });
+
+      const qhBox = document.getElementById('quickHostBox');
+      document.getElementById('toggleQuickHostBtn').addEventListener('click', () => {
+        qhBox.classList.toggle('open');
+        if (qhBox.classList.contains('open')) document.getElementById('qhName').focus();
+      });
+      document.getElementById('qhCancelBtn').addEventListener('click', () => qhBox.classList.remove('open'));
+      document.getElementById('qhSaveBtn').addEventListener('click', async () => {
+        const full_name = document.getElementById('qhName').value.trim();
+        const department = document.getElementById('qhDepartment').value.trim();
+        const email = document.getElementById('qhEmail').value.trim() || null;
+        const phone_ext = document.getElementById('qhExt').value.trim() || null;
+        if (!full_name || !department) {
+          showFormAlert('Host full name and department are required.');
+          return;
+        }
+        const saveBtn = document.getElementById('qhSaveBtn');
+        saveBtn.disabled = true;
+        try {
+          const res = await GatePassAPI.createHost({ full_name, department, email, phone_ext });
+          const createdHost = res.data;
+          state.hosts.push(createdHost);
+          state.hosts.sort((a, b) => a.full_name.localeCompare(b.full_name));
+          renderHostSuggestions();
+          document.getElementById('fHost').value = createdHost.full_name;
+          document.getElementById('qhName').value = '';
+          document.getElementById('qhDepartment').value = '';
+          document.getElementById('qhEmail').value = '';
+          document.getElementById('qhExt').value = '';
+          qhBox.classList.remove('open');
+          clearFormErrors();
+          showToast(`Added host ${createdHost.full_name}.`, 'success');
+        } catch (err) {
+          showFormAlert(err.message || 'Could not add host.', err.details || []);
+        } finally {
+          saveBtn.disabled = false;
+        }
+      });
+
+      document.getElementById('deleteVisitorBtn').addEventListener('click', async () => {
+        const id = state.editingVisitorId;
+        if (!id) return;
+        const btn = document.getElementById('deleteVisitorBtn');
+        if (state.deleteArmedId !== id) {
+          state.deleteArmedId = id;
+          btn.textContent = 'Confirm Delete';
+          showToast('Click "Confirm Delete" again to remove this record.', 'warn');
+          return;
+        }
+        btn.disabled = true;
+        try {
+          await GatePassAPI.deleteVisitor(id);
+          closeLogModal();
+          if (state.activeBadgeId === id) closeBadgeModal();
+          await fetchVisitors();
+          showToast('Visitor record deleted (audit snapshot preserved).', 'info');
+        } catch (err) {
+          showFormAlert(err.message || 'Could not delete visitor.');
+        } finally {
+          btn.disabled = false;
+          resetDeleteButton();
+        }
+      });
+
+      document.getElementById('logVisitorForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearFormErrors();
+
+        const name = document.getElementById('fName').value.trim();
+        const id_number = document.getElementById('fIdNumber').value.trim();
+        const phone = document.getElementById('fPhone').value.trim();
+        const company = document.getElementById('fCompany').value.trim() || null;
+        const vehicle_reg = document.getElementById('fVehicle').value.trim().toUpperCase() || null;
+        const purpose = document.getElementById('fPurpose').value;
+        const badge_number = document.getElementById('fBadgeNumber').value.trim() || null;
+        const host_name = document.getElementById('fHost').value.trim();
+        const notes = document.getElementById('fNotes').value.trim() || null;
+        const openBadgeAfter = document.getElementById('fOpenBadgeAfter').checked;
+
+        let valid = true;
+        if (!name || name.length < 2) { setFieldError('fName', 'errName'); valid = false; }
+        if (!id_number || id_number.length < 3) { setFieldError('fIdNumber', 'errIdNumber'); valid = false; }
+        if (!phone || !/^[+\d\s()\-]{6,30}$/.test(phone)) { setFieldError('fPhone', 'errPhone'); valid = false; }
+        if (!purpose) { setFieldError('fPurpose', 'errPurpose'); valid = false; }
+        if (!host_name) { setFieldError('fHost', 'errHost'); valid = false; }
+        if (!valid) return;
+
+        const payload = {
+          name, id_number, phone, company, vehicle_reg, purpose, badge_number,
+          host_id: findHostIdByName(host_name),
+          host_name,
+          notes,
+        };
+
+        const submitBtn = document.getElementById('submitVisitorBtn');
+        submitBtn.disabled = true;
+        try {
+          if (state.editingVisitorId) {
+            const editId = state.editingVisitorId;
+            const res = await GatePassAPI.updateVisitor(editId, payload);
+            if (res.summary) state.summary = res.summary;
+            closeLogModal();
+            await fetchVisitors();
+            if (state.activeBadgeId === editId) await openBadgeModal(editId);
+            showToast(`Updated ${res.data.name} (${res.data.pass_code}).`, 'success');
+          } else {
+            const res = await GatePassAPI.createVisitor(payload);
+            const created = res.data;
+            if (res.summary) state.summary = res.summary;
+            state.dateScope = 'today';
+            state.statusFilter = 'ALL';
+            state.onlyVehicles = false;
+            state.pagination.offset = 0;
+            syncFilterUI();
+            closeLogModal();
+            await fetchVisitors();
+            showToast(`Checked in ${created.name} (${created.pass_code}).`, 'success');
+            if (openBadgeAfter) await openBadgeModal(created.id);
+          }
+        } catch (err) {
+          showFormAlert(err.message || 'Could not save visitor record.', err.details || []);
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+
+      document.getElementById('printBadgeBtn').addEventListener('click', async () => {
+        if (state.activeBadgeId) {
+          try {
+            await GatePassAPI.logBadgePrint(state.activeBadgeId);
+          } catch (err) {
+            showToast(err.message || 'Badge print was not logged to audit trail.', 'warn');
+          }
+        }
+        window.print();
+        if (state.activeBadgeId) {
+          try {
+            const res = await GatePassAPI.getVisitor(state.activeBadgeId, { maskIds: state.maskIds });
+            if (res.data) renderBadgeContent(res.data, Array.isArray(res.audit_logs) ? res.audit_logs : []);
+          } catch {}
+        }
+      });
+
+      document.getElementById('badgeEditBtn').addEventListener('click', () => {
+        if (state.activeBadgeId) {
+          const id = state.activeBadgeId;
+          closeBadgeModal();
+          openEditModal(id);
+        }
+      });
+
+      document.getElementById('badgeSignOutBtn').addEventListener('click', () => {
+        if (state.activeBadgeId) handleSignOut(state.activeBadgeId);
+      });
+
+      document.getElementById('copyBadgeInfoBtn').addEventListener('click', async () => {
+        const v = state.activeBadgeVisitor;
+        if (!v) return;
+        const summary = [
+          `GatePass ${v.pass_code}`,
+          `Visitor: ${v.name}`,
+          v.company ? `Company: ${v.company}` : null,
+          `Purpose: ${v.purpose}`,
+          `Host: ${v.host_name}`,
+          `Vehicle: ${v.vehicle_reg || 'Walk-in'}`,
+          `Time In: ${formatDateTime(v.time_in)}`,
+          `Status: ${STATUS_LABELS[v.status] || v.status}`,
+        ].filter(Boolean).join('\n');
+        try {
+          await copyText(summary);
+          showToast(`Pass info for ${v.pass_code} copied.`, 'success');
+        } catch {
+          showToast('Could not copy to clipboard.', 'warn');
+        }
+      });
+
+      document.getElementById('auditToggleBtn').addEventListener('click', () => {
+        const list = document.getElementById('auditList');
+        const open = list.classList.toggle('open');
+        document.getElementById('auditChevron').textContent = open ? 'Hide' : 'Show';
+      });
+
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const slashHint = document.getElementById('searchSlashHint');
+
+      searchInput.addEventListener('input', () => {
+        state.search = searchInput.value;
+        const hasVal = state.search.length > 0;
+        clearSearchBtn.classList.toggle('visible', hasVal);
+        slashHint.style.display = hasVal ? 'none' : 'inline-flex';
+        state.pagination.offset = 0;
+        clearTimeout(state.searchTimer);
+        state.searchTimer = setTimeout(fetchVisitors, 250);
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        clearTimeout(state.searchTimer);
+        searchInput.value = '';
+        state.search = '';
+        clearSearchBtn.classList.remove('visible');
+        slashHint.style.display = 'inline-flex';
+        state.pagination.offset = 0;
+        fetchVisitors();
+        searchInput.focus();
+      });
+
+      document.querySelectorAll('.seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.statusFilter = btn.getAttribute('data-status');
+          state.onlyVehicles = false;
+          state.pagination.offset = 0;
+          syncFilterUI();
+          fetchVisitors();
+        });
+      });
+
+      document.getElementById('kpiOnSiteCard').addEventListener('click', () => {
+        if (state.statusFilter === 'IN' && !state.onlyVehicles && state.dateScope === 'all') {
+          state.statusFilter = 'ALL';
+          state.dateScope = 'today';
+        } else {
+          state.statusFilter = 'IN';
+          state.dateScope = 'all';
+        }
+        state.onlyVehicles = false;
+        state.pagination.offset = 0;
+        syncFilterUI();
+        fetchVisitors();
+      });
+
+      document.getElementById('kpiTodayCard').addEventListener('click', () => {
+        state.dateScope = 'today';
+        state.statusFilter = 'ALL';
+        state.onlyVehicles = false;
+        state.pagination.offset = 0;
+        syncFilterUI();
+        fetchVisitors();
+      });
+
+      document.getElementById('kpiSignedOutCard').addEventListener('click', () => {
+        if (state.statusFilter === 'OUT' && state.dateScope === 'today' && !state.onlyVehicles) {
+          state.statusFilter = 'ALL';
+        } else {
+          state.dateScope = 'today';
+          state.statusFilter = 'OUT';
+        }
+        state.onlyVehicles = false;
+        state.pagination.offset = 0;
+        syncFilterUI();
+        fetchVisitors();
+      });
+
+      document.getElementById('kpiVehiclesCard').addEventListener('click', () => {
+        state.onlyVehicles = !state.onlyVehicles;
+        if (state.onlyVehicles) {
+          state.statusFilter = 'IN';
+          state.dateScope = 'all';
+        } else {
+          state.statusFilter = 'ALL';
+          state.dateScope = 'today';
+        }
+        state.pagination.offset = 0;
+        syncFilterUI();
+        fetchVisitors();
+      });
+
+      const dateScopeSelect = document.getElementById('dateScopeSelect');
+      const customDateInput = document.getElementById('customDateInput');
+      dateScopeSelect.addEventListener('change', () => {
+        state.dateScope = dateScopeSelect.value;
+        customDateInput.style.display = state.dateScope === 'custom' ? 'inline-block' : 'none';
+        if (state.dateScope === 'custom' && !state.customDate) {
+          state.customDate = getTodayKey();
+          customDateInput.value = state.customDate;
+        }
+        state.pagination.offset = 0;
+        fetchVisitors();
+      });
+      customDateInput.addEventListener('change', () => {
+        state.customDate = customDateInput.value;
+        state.pagination.offset = 0;
+        fetchVisitors();
+      });
+
+      document.getElementById('purposeFilterSelect').addEventListener('change', (e) => {
+        state.purposeFilter = e.target.value;
+        state.pagination.offset = 0;
+        fetchVisitors();
+      });
+
+      document.getElementById('sortSelect').addEventListener('change', (e) => {
+        state.sort = e.target.value;
+        state.pagination.offset = 0;
+        fetchVisitors();
+      });
+
+      document.getElementById('maskToggleBtn').addEventListener('click', () => {
+        state.maskIds = !state.maskIds;
+        applyMaskIcon();
+        fetchVisitors();
+        if (state.activeBadgeId) openBadgeModal(state.activeBadgeId);
+      });
+
+      document.getElementById('prevPageBtn').addEventListener('click', () => {
+        if (state.pagination.offset <= 0) return;
+        state.pagination.offset = Math.max(0, state.pagination.offset - state.pagination.limit);
+        fetchVisitors();
+      });
+      document.getElementById('nextPageBtn').addEventListener('click', () => {
+        if (state.pagination.offset + state.visitors.length >= state.pagination.total) return;
+        state.pagination.offset += state.pagination.limit;
+        fetchVisitors();
+      });
+
+      document.getElementById('emptyClearBtn').addEventListener('click', () => {
+        state.search = '';
+        state.statusFilter = 'ALL';
+        state.dateScope = 'all';
+        state.purposeFilter = 'all';
+        state.sort = 'time_in_desc';
+        state.onlyVehicles = false;
+        state.pagination.offset = 0;
+        syncFilterUI();
+        fetchVisitors();
+      });
+
+      document.getElementById('visitorTableBody').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const id = Number(btn.getAttribute('data-id'));
+        if (action === 'badge') openBadgeModal(id);
+        if (action === 'edit') openEditModal(id);
+        if (action === 'signout') handleSignOut(id);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target.tagName || '').toLowerCase();
+        const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select';
+        if (e.key === 'Escape') {
+          if (badgeModal.classList.contains('open')) closeBadgeModal();
+          else if (logModal.classList.contains('open')) closeLogModal();
+          return;
+        }
+        if (isTyping) return;
+        if (e.key === 'n' || e.key === 'N') {
+          e.preventDefault();
+          openLogModal();
+        } else if (e.key === '/') {
+          e.preventDefault();
+          searchInput.focus();
+        }
+      });
+    }
+
+    async function init() {
+      const savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+      applyTheme(savedTheme);
+      applyMaskIcon();
+      syncFilterUI();
+      bindEvents();
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      try {
+        await GatePassAPI.health();
+        setApiStatus(true);
+        await loadReferenceData();
+        await fetchVisitors();
+      } catch (err) {
+        setApiStatus(false, `Cannot reach GatePass API at ${API_BASE_URL} (${err.message}).`);
+        renderTable(err.message);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
