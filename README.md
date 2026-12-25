@@ -23,10 +23,10 @@ A full-stack visitor management and gate pass application built with vanilla HTM
 ## Screenshots
 
 ### Gatepass System Dashboard
-![Inventory Dashboard](screenshots/dashboard.png.png)
+![Inventory Dashboard](screenshots/dashboard.png)
 
 ### New Visitor Modal
-![Add new visitor modal](screenshots/new-visitor-modal.png.png)
+![Add new visitor modal](screenshots/new-visitor-modal.png)
 
 ## Project Structure
 
